@@ -1,0 +1,90 @@
+import re
+import getpass
+
+# List of common weak passwords
+common_passwords = [
+    "123456", "password", "12345678", "qwerty", "admin",
+    "letmein", "welcome", "123123", "abc123"
+]
+
+def check_password_strength(password):
+    score = 0
+    suggestions = []
+
+    # 1. Length Check
+    if len(password) >= 12:
+        score += 25
+    elif len(password) >= 8:
+        score += 15
+        suggestions.append("Use 12+ characters for better security.")
+    else:
+        suggestions.append("Password should be at least 8 characters long.")
+
+    # 2. Uppercase Check
+    if re.search(r"[A-Z]", password):
+        score += 15
+    else:
+        suggestions.append("Add at least one uppercase letter (A-Z).")
+
+    # 3. Lowercase Check
+    if re.search(r"[a-z]", password):
+        score += 15
+    else:
+        suggestions.append("Add at least one lowercase letter (a-z).")
+
+    # 4. Digit Check
+    if re.search(r"\d", password):
+        score += 20
+    else:
+        suggestions.append("Add at least one number (0-9).")
+
+    # 5. Special Character Check
+    if re.search(r"[!@#$%^&*(),.?\":{}|<>]", password):
+        score += 25
+    else:
+        suggestions.append("Add at least one special character (!@#$ etc.).")
+
+    # 6. Common Password Check
+    if password.lower() in common_passwords:
+        score = 0
+        suggestions.append("This is a very common and unsafe password!")
+
+    # 7. Strength Level
+    if score >= 80:
+        strength = "Very Strong 💪"
+        crack_time = "Millions of years"
+    elif score >= 60:
+        strength = "Strong 🔥"
+        crack_time = "Years"
+    elif score >= 40:
+        strength = "Medium ⚠️"
+        crack_time = "Weeks to Months"
+    else:
+        strength = "Weak ❌"
+        crack_time = "Seconds to Minutes"
+
+    return score, strength, suggestions, crack_time
+
+
+# Main Program
+print("🔐 Python Password Strength Checker")
+print("-" * 40)
+
+# Hidden password input (like real systems)
+password = getpass.getpass("Enter your password: ")
+
+score, strength, suggestions, crack_time = check_password_strength(password)
+
+print("\n📊 Password Analysis Result")
+print("-" * 40)
+print(f"Strength Level : {strength}")
+print(f"Security Score : {score}/100")
+print(f"Estimated Crack Time : {crack_time}")
+
+# Suggestions
+if suggestions:
+    print("\n💡 Suggestions to Improve:")
+    for s in suggestions:
+        print(f" - {s}")
+else:
+    print("\n✅ Excellent! Your password is highly secure.")
